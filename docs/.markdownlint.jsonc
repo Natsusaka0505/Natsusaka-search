@@ -1,0 +1,17 @@
+// docs/ 專用的 markdownlint 設定，只作用於 docs/ 與其子目錄。
+// 規則用意見 docs/_templates/writing-guide.md §5。
+// 執行：npx markdownlint-cli2 "docs/**/*.md"
+// VS Code：安裝 DavidAnson.vscode-markdownlint，會自動讀取本檔。
+{
+  "default": true,
+  // 清單一律用 -
+  "MD004": { "style": "dash" },
+  // 單行上限 200 字元；strict 才抓得到沒有空格的中文長行（寬表格列、長段落）
+  "MD013": { "line_length": 200, "strict": true, "code_blocks": false, "headings": false },
+  // 同層標題不重複即可（不同卡片底下可以有同名小標）
+  "MD024": { "siblings_only": true },
+  // frontmatter 的 title（ADR）不算 H1
+  "MD025": { "front_matter_title": "" },
+  // HTML 只允許折疊與換行
+  "MD033": { "allowed_elements": ["details", "summary", "br"] }
+}

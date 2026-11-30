@@ -1,0 +1,102 @@
+---
+topic: tech-stack
+status: evolving
+last-verified: 2026-11-30
+related-code:
+  - backend/go.mod
+  - frontend/package.json
+  - compose.yaml
+  - scripts/fetch-model.sh
+  - scripts/start-native-embeddings.sh
+  - backend/api/docs.go
+related-core:
+  - docs/core/architecture.md
+  - docs/core/deployment.md
+---
+
+# 技術棧
+
+> **摘要**
+>
+> - 範圍：語言、框架、套件版本、外部服務；不含部署細節（見 [deployment](./deployment.md)）。
+> - 後端 Go 1.22 標準函式庫 `net/http`，只有 goldmark、yaml.v3 兩個依賴。
+> - 前端 React 19 + TypeScript 5.9 + Vite 7，無路由、狀態管理或 CSS 框架。
+> - 待確認 1 項：本機 go1.22.12 產出的執行檔在 macOS（Darwin 27）無法啟動。
+
+寫法見 [`writing-guide.md`](../_templates/writing-guide.md) §1、§3。
+
+## 1. 概念與職責
+
+- 記錄專案「用什麼、哪個版本」，新增或升級依賴時以本檔為準。
+- 不負責：服務怎麼啟動、port、環境變數（見 [deployment](./deployment.md)）。
+
+## 2. 規格 / 合約
+
+### 2.1 後端
+
+| 項目 | 版本 / 值 | 用途 |
+| --- | --- | --- |
+| Go | 1.22（`go.mod`） | 語言 |
+| `net/http` | 標準函式庫 | HTTP server、ES / embedding client |
+| `github.com/yuin/goldmark` | v1.7.16 | Markdown AST、GFM 擴充 |
+| `gopkg.in/yaml.v3` | v3.0.1 | 解析 frontmatter |
+
+- module 名稱：`natsusaka-search`。
+- 不使用 Elasticsearch 官方 Go client；ES 呼叫是手寫 JSON DSL（見 [indexing](./indexing.md)）。
+- 路由使用 Go 1.22 的 `ServeMux` pattern（`GET /api/health`、`GET /{$}`）。
+
+### 2.2 前端
+
+| 項目 | 版本 | 類型 |
+| --- | --- | --- |
+| `react`、`react-dom` | 19.2.0 | dependencies |
+| `typescript` | 5.9.3 | devDependencies |
+| `vite` | ^7.3.1 | devDependencies |
+| `@vitejs/plugin-react` | ^5.1.2 | devDependencies |
+| `@types/node` | ^24.0.0 | devDependencies |
+
+- Node.js：20.19+ 或 22.12+（Vite 7 需求，見根目錄 `README.md`）。
+- 樣式：單一手寫 CSS（`frontend/src/style.css`），無 CSS 框架。
+- 無路由、無狀態管理套件、無測試框架。
+
+### 2.3 外部服務
+
+| 服務 | 版本 / 來源 | 用途 |
+| --- | --- | --- |
+| Elasticsearch | 9.5.6（Docker image） | BM25、kNN、`_explain` |
+| llama.cpp server（Docker） | `ghcr.io/ggml-org/llama.cpp:server` digest 固定 | embedding（Linux / CPU） |
+| llama.cpp server（原生） | release `b12859` macos-arm64 | embedding（Apple Silicon） |
+| Qwen3 Embedding 0.6B | GGUF，sha256 固定 | 向量模型，1024 維 |
+| Swagger UI | `swagger-ui-dist@5.31.0`（jsDelivr CDN） | `/docs/` API 文件 |
+
+### 2.4 待確認：Go 版本與 macOS
+
+- 2026-11-30 實測：mise 安裝的 go1.22.12 在本機（Darwin 27.2）產出的測試與 `go run` 執行檔被 dyld 拒絕：
+  `dyld: missing LC_UUID load command`。
+- 既有的 `bin/natsusaka-search` 由 go1.24.4 建置，可以正常啟動。
+- 待確認：是否把 `go.mod` 的 `go` 版本或本機工具鏈升到 1.24 以上。
+
+## 3. 既有實作位置
+
+| 用途 | 檔案 / 函式 |
+| --- | --- |
+| Go 版本 | `backend/go.mod:3` |
+| Go 依賴 | `backend/go.mod:6`、`backend/go.mod:7` |
+| 前端依賴 | `frontend/package.json:11` – `frontend/package.json:22` |
+| ES image | `compose.yaml:4` |
+| llama.cpp image | `compose.yaml:19` |
+| 原生 llama.cpp 版本 | `scripts/start-native-embeddings.sh:10` |
+| 模型 sha256 | `scripts/fetch-model.sh:6` |
+| Swagger UI 版本 | `backend/api/docs.go:28` |
+
+## 4. 不變式
+
+1. 後端 HTTP server 與 client 只使用標準函式庫 `net/http`，`go.mod` 不出現 HTTP 框架或 ES client 套件。
+2. 前端 `dependencies` 只有 `react`、`react-dom`。
+3. Docker image 與下載的二進位檔都固定版本（tag、digest 或 release 號），不使用 `latest`。
+4. 模型與 llama.cpp 二進位下載後必須比對 sha256，不符就中止。
+
+## 5. 延伸閱讀
+
+- 相關 core：[architecture](./architecture.md)、[deployment](./deployment.md)、[testing](./testing.md)
+- 外部資源：<https://pkg.go.dev/github.com/yuin/goldmark>

@@ -1,0 +1,5 @@
+映像檔, image
+持續整合, continuous integration
+持續部署, continuous deployment
+版本控制系統, vcs
+容器編排, container orchestration

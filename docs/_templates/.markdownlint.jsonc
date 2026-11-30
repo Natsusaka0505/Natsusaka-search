@@ -1,0 +1,6 @@
+// 模板用 <佔位> 標記待填內容，會被 MD033 誤判成 HTML，所以在模板資料夾關閉 MD033。
+// 其餘規則沿用上層 docs/.markdownlint.jsonc。
+{
+  "extends": "../.markdownlint.jsonc",
+  "MD033": false
+}
