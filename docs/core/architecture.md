@@ -97,8 +97,8 @@ flowchart TD
 
 | 用途 | 檔案 / 函式 |
 | --- | --- |
-| API 組裝與路由註冊 | `backend/cmd/api/main.go:21` `main` |
-| 靜態檔 / 純文字首頁 | `backend/cmd/api/main.go:55` `static` |
+| API 組裝與路由註冊 | `backend/cmd/api/main.go:20` `main` |
+| 靜態檔 / 純文字首頁 | `backend/cmd/api/main.go:56` `static` |
 | 匯入流程 | `backend/cmd/import/main.go:31` `run` |
 | API handler 註冊 | `backend/internal/search/http.go:51` `Register` |
 | Swagger / OpenAPI 路由 | `backend/api/docs.go:11` `Register` |

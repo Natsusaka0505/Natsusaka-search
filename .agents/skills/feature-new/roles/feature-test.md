@@ -54,7 +54,8 @@
 4. **前端**：背景執行 `make web`。
    - 確認：`curl -fs -o /dev/null http://127.0.0.1:5173/` 成功。
 
-`go run` 若出現 `missing LC_UUID load command`，是本機 Go 工具鏈問題（見 `docs/core/testing.md` §2.4），把受影響的 TC 標 `blocked`。
+macOS 上的 `make` 指令會自動帶 `-ldflags=-B=gobuildid`（見 `docs/core/testing.md` §2.4），啟動與測試一律用上面的 `make` 指令；直接執行 `go run` / `go test` 時要自己加這個旗標。
+仍出現 `missing LC_UUID load command` 時，把受影響的 TC 標 `blocked` 並附上錯誤輸出。
 
 - 已經在執行就沿用，**不要停掉不是你啟動的程序**。
 - 用背景執行啟動，等到可以連線再開始測。

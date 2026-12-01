@@ -133,7 +133,7 @@ sequenceDiagram
 
 | 用途 | 檔案 / 函式 |
 | --- | --- |
-| alias 命名 | `backend/internal/config/config.go:44` `Alias` |
+| alias 命名 | `backend/internal/config/config.go:177` `Alias` |
 | 實體索引命名 | `backend/cmd/import/main.go:68` |
 | 匯入流程與批次大小 | `backend/cmd/import/main.go:31` `run` |
 | 內嵌同義詞 | `backend/internal/es/index.go:16` |
@@ -142,7 +142,7 @@ sequenceDiagram
 | 讀 `_meta` | `backend/internal/es/index.go:72` `Info` |
 | Bulk | `backend/internal/es/index.go:92` `Bulk` |
 | alias 切換 | `backend/internal/es/index.go:132` `Publish` |
-| ES HTTP 與錯誤 | `backend/internal/es/client.go:42` `request` |
+| ES HTTP 與錯誤 | `backend/internal/es/client.go:44` `request` |
 | 同義詞詞庫 | `backend/internal/es/synonyms.txt` |
 
 ## 4. 不變式

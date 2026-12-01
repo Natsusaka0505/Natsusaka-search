@@ -123,7 +123,7 @@ related-core:
 | JSON 輸出 | `backend/internal/search/http.go:263` `writeJSON` |
 | OpenAPI 規格 | `backend/api/openapi.yaml` |
 | Swagger 頁 | `backend/api/docs.go:22` |
-| Server timeout | `backend/cmd/api/main.go:35` |
+| Server timeout | `backend/cmd/api/main.go:34` |
 | 前端型別鏡像 | `frontend/src/api.ts` |
 
 ## 4. 不變式

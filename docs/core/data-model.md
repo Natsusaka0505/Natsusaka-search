@@ -1,11 +1,12 @@
 ---
 topic: data-model
 status: stable
-last-verified: 2026-11-30
+last-verified: 2026-12-01
 related-code:
   - backend/internal/corpus/corpus.go
   - backend/internal/corpus/corpus_test.go
   - backend/cmd/import/main.go
+  - backend/internal/config/config.go
 related-core:
   - docs/core/indexing.md
   - docs/core/search-ranking.md
@@ -32,7 +33,8 @@ related-core:
 
 ### 2.1 來源目錄
 
-- 根目錄由 `--source` 指定，預設 `../../Natsusaka-blog`（相對 `backend/`，即專案旁邊的 checkout）。
+- 根目錄由 `--source` 指定；未指定時用 `SEARCH_IMPORT_SOURCE`，內建預設 `../Natsusaka-blog`（相對專案根目錄，即專案旁邊的 checkout）。
+- `--source` 或 shell 環境變數給的相對路徑以執行目錄為準；`make import` 的執行目錄是 `backend/`（見 [deployment](./deployment.md) §2.1）。
 - 讀取路徑：`content/mdx_page/mdx_<kind>/<locale>/`
 
 | 維度 | 值 | 讀取順序 |
@@ -83,7 +85,7 @@ related-core:
 ### 2.4 URL
 
 - 組成：`<base-url>` + 語系前綴 + `/<kind>` + 可選的 `/<link>`。
-- `--base-url` 預設 `https://natsusaka.dev`，須為 http(s)，不可含帳密、query、fragment。
+- `--base-url` 預設取 `SEARCH_IMPORT_BASE_URL`（內建 `https://natsusaka.dev`），須為 http(s)，不可含帳密、query、fragment。
 
 | 情境 | 結果 |
 | --- | --- |
@@ -112,7 +114,7 @@ related-core:
 **section 策略**（`make import`）
 
 - 遇到標題就先輸出目前累積的 block，再更新標題路徑：彈出層級 ≥ 新標題的項目後推入。
-- 同一段標題下的 block 以 `\n\n` 串接，總長（含分隔的 2 字元）不超過 `--max-chars`（預設 950，以 rune 計）。
+- 同一段標題下的 block 以 `\n\n` 串接，總長（含分隔的 2 字元）不超過 `--max-chars`（預設取 `SEARCH_IMPORT_MAX_CHARS`，內建 950，以 rune 計）。
 - 單一 block 超過上限時切開，從 `limit-1` 往回找到 `limit/2`：
   1. 句尾字元 `。！？!?` 或換行，或後面接空白的 `.`
   2. 找不到 → 空白字元
@@ -128,17 +130,17 @@ related-core:
 
 | 用途 | 檔案 / 函式 |
 | --- | --- |
-| 預設上限 950 | `backend/internal/corpus/corpus.go:22` |
-| Chunk 結構 | `backend/internal/corpus/corpus.go:24` |
-| 向量輸入文字 | `backend/internal/corpus/corpus.go:41` `EmbeddingText` |
-| 掃描來源目錄 | `backend/internal/corpus/corpus.go:68` `Read` |
-| 驗證與組 URL / ID | `backend/internal/corpus/corpus.go:115` `parse` |
-| 讀 frontmatter | `backend/internal/corpus/corpus.go:158` `readFrontmatter` |
-| 依策略切段 | `backend/internal/corpus/corpus.go:191` `splitMarkdown` |
-| 純文字抽取 | `backend/internal/corpus/corpus.go:228` `plainText` |
-| 合併到上限 | `backend/internal/corpus/corpus.go:272` `pack` |
-| 切長 block | `backend/internal/corpus/corpus.go:296` `splitLongBlock` |
-| CLI 旗標 | `backend/cmd/import/main.go:33` – `backend/cmd/import/main.go:40` |
+| 匯入預設值（來源、base URL、策略、上限） | `backend/internal/config/config.go:141` – `backend/internal/config/config.go:144` |
+| Chunk 結構 | `backend/internal/corpus/corpus.go:22` |
+| 向量輸入文字 | `backend/internal/corpus/corpus.go:39` `EmbeddingText` |
+| 掃描來源目錄 | `backend/internal/corpus/corpus.go:66` `Read` |
+| 驗證與組 URL / ID | `backend/internal/corpus/corpus.go:113` `parse` |
+| 讀 frontmatter | `backend/internal/corpus/corpus.go:156` `readFrontmatter` |
+| 依策略切段 | `backend/internal/corpus/corpus.go:189` `splitMarkdown` |
+| 純文字抽取 | `backend/internal/corpus/corpus.go:226` `plainText` |
+| 合併到上限 | `backend/internal/corpus/corpus.go:270` `pack` |
+| 切長 block | `backend/internal/corpus/corpus.go:294` `splitLongBlock` |
+| CLI 旗標 | `backend/cmd/import/main.go:37` – `backend/cmd/import/main.go:44` |
 
 ## 4. 不變式
 

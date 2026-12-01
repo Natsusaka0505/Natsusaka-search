@@ -25,6 +25,7 @@ related-core:
 > - 範圍：環境變數、port、Docker Compose、原生 embedding、Makefile 指令、建置產物；只涵蓋本機環境。
 > - 所有服務只綁 `127.0.0.1`；ES 停用安全性，不可直接對外開放。
 > - Embedding 有兩種跑法：`make up`（Compose CPU）或 `make es` + `make embedding-native`（Apple Silicon）。
+> - Kibana 是選用服務（Compose profile `kibana`），只有 `make kibana` 會啟動。
 > - 專案沒有 CI、正式環境部署設定或應用程式 Dockerfile。
 
 寫法見 [`writing-guide.md`](../_templates/writing-guide.md) §1、§3。
@@ -90,8 +91,10 @@ API 與匯入 CLI 在啟動時讀取根目錄的 `.env`。優先序為明確提�
 | --- | --- | --- |
 | `SEARCH_ES_PORT` | `compose.yaml` | `9201` |
 | `SEARCH_EMBEDDING_PORT` | compose、Makefile、原生腳本 | `11435` |
+| `SEARCH_KIBANA_PORT` | `compose.yaml` | `5601` |
 | `VITE_API_TARGET` | `vite.config.ts` | `http://127.0.0.1:8080` |
 | `GO` | Makefile | `go` |
+| `GO_LINK_FLAGS` | Makefile | macOS：`-ldflags=-B=gobuildid`；其他平台：空 |
 
 - 改了 `SEARCH_ES_PORT` / `SEARCH_EMBEDDING_PORT` 時，也要改對應的 `SEARCH_*_URL`。
 
@@ -101,6 +104,7 @@ API 與匯入 CLI 在啟動時讀取根目錄的 `.env`。優先序為明確提�
 | --- | --- | --- |
 | Elasticsearch | `127.0.0.1:9201` | 9200 |
 | Embedding | `127.0.0.1:11435` | 8080 |
+| Kibana（選用） | `127.0.0.1:5601` | 5601 |
 | Go API | `127.0.0.1:8080` | — |
 | Vite dev | `127.0.0.1:5173` | — |
 | Vite preview | `127.0.0.1:4173` | — |
@@ -112,6 +116,12 @@ API 與匯入 CLI 在啟動時讀取根目錄的 `.env`。優先序為明確提�
 - Elasticsearch 9.5.6，`discovery.type: single-node`，`xpack.security.enabled: "false"`。
 - Heap `-Xms1g -Xmx1g`；資料存在 named volume `search-es`。
 - healthcheck：`_cluster/health?wait_for_status=yellow`，每 5 秒、最多 24 次。
+
+**`kibana`（選用）**
+
+- Kibana 9.5.6，只在啟用 profile `kibana` 時建立；`make up`、`make es` 不會啟動它。
+- 等 `es` 的 healthcheck 通過才啟動，以 `http://es:9200` 連 ES；介面語言固定英文（`I18N_LOCALES`）。
+- healthcheck：`/api/status`，啟動緩衝 30 秒，之後每 5 秒、最多 30 次。
 
 **`embeddings`**
 
@@ -137,7 +147,8 @@ API 與匯入 CLI 在啟動時讀取根目錄的 `.env`。優先序為明確提�
 | --- | --- |
 | `up` | 模型 + Compose 全部 + 等 health |
 | `es` | 只啟動 ES |
-| `down` | `docker compose down` |
+| `kibana` | 啟動 Kibana（連同 ES）並等 health |
+| `down` | `docker compose --profile kibana down`（含 Kibana） |
 | `model` | 下載 / 驗證模型 |
 | `embedding-native` | 原生 llama.cpp |
 | `import` | `go run ./cmd/import $(ARGS)` |
@@ -148,7 +159,9 @@ API 與匯入 CLI 在啟動時讀取根目錄的 `.env`。優先序為明確提�
 | `test` | `go test ./...` |
 
 - Go 指令都在 `backend/` 執行，並以 `env -u GOROOT` 讓工具鏈自行定位（相容 mise）。
-- macOS 上的 Go 指令預設透過 `GO_LINK_FLAGS` 傳入 `-ldflags=-B=gobuildid` 產生 Mach-O `LC_UUID`。
+- macOS 上的 Go 指令（`import`、`compare`、`api`、`build`、`test`）預設透過 `GO_LINK_FLAGS` 傳入 `-ldflags=-B=gobuildid`，讓 Go 連結器產生 Mach-O `LC_UUID`；缺少時 dyld 會拒絕執行（見 [testing](./testing.md) §2.4）。
+- `GO_LINK_FLAGS` 以 `?=` 定義，可從命令列或環境變數覆寫。
+- 只停 Kibana：`docker compose --profile kibana stop kibana`。
 - `make up` 等 embedding `/health` 最多 120 秒。
 
 ### 2.8 建置產物與單一 port 模式
@@ -169,12 +182,15 @@ API 與匯入 CLI 在啟動時讀取根目錄的 `.env`。優先序為明確提�
 | 值的覆寫與型別轉換 | `backend/internal/config/values.go` |
 | ES 服務 | `compose.yaml:3` |
 | ES port 綁定 | `compose.yaml:10` |
-| Embedding 服務 | `compose.yaml:18` |
-| Embedding port 綁定 | `compose.yaml:42` |
+| Kibana 服務 | `compose.yaml:18` |
+| Kibana port 綁定 | `compose.yaml:28` |
+| Embedding 服務 | `compose.yaml:35` |
+| Embedding port 綁定 | `compose.yaml:59` |
 | 模型下載與驗證 | `scripts/fetch-model.sh` |
 | 原生啟動 | `scripts/start-native-embeddings.sh:30` |
 | 指令 | `Makefile` |
-| 靜態檔模式 | `backend/cmd/api/main.go:55` `static` |
+| macOS 連結旗標 | `Makefile:8` – `Makefile:10` |
+| 靜態檔模式 | `backend/cmd/api/main.go:56` `static` |
 
 ## 4. 不變式
 
@@ -188,4 +204,4 @@ API 與匯入 CLI 在啟動時讀取根目錄的 `.env`。優先序為明確提�
 ## 5. 延伸閱讀
 
 - 相關 core：[tech-stack](./tech-stack.md)、[indexing](./indexing.md)、[testing](./testing.md)
-- 操作步驟：根目錄 `README.md` 的「啟動」與「動手練習」
+- 操作步驟：根目錄 `README.md` 的「啟動」、「用 Kibana 查看 Elasticsearch」與「動手練習」

@@ -132,19 +132,19 @@ related-core:
 
 | 用途 | 檔案 / 函式 |
 | --- | --- |
-| Highlight 標記 | `backend/internal/es/search.go:12` |
-| Mode → analyzer | `backend/internal/es/search.go:35` `Analyzer` |
-| 篩選 | `backend/internal/es/search.go:42` `filters` |
-| BM25 DSL | `backend/internal/es/search.go:53` `lexicalQuery` |
-| BM25 + highlight + collapse | `backend/internal/es/search.go:64` `Lexical` |
-| kNN | `backend/internal/es/search.go:78` `Vector` |
-| 分詞 | `backend/internal/es/search.go:116` `Analyze` |
-| `_explain` | `backend/internal/es/search.go:125` `Explain` |
+| Highlight 標記 | `backend/internal/es/search.go:13` |
+| Mode → analyzer | `backend/internal/es/search.go:36` `Analyzer` |
+| 篩選 | `backend/internal/es/search.go:43` `filters` |
+| BM25 DSL | `backend/internal/es/search.go:54` `lexicalQuery` |
+| BM25 + highlight + collapse | `backend/internal/es/search.go:78` `Lexical` |
+| kNN | `backend/internal/es/search.go:92` `Vector` |
+| 分詞 | `backend/internal/es/search.go:131` `Analyze` |
+| `_explain` | `backend/internal/es/search.go:140` `Explain` |
 | RRF | `backend/internal/search/rank.go:23` `Fuse` |
 | lab 流程與向量狀態 | `backend/internal/search/http.go:95` `lab` |
 | 摘錄 | `backend/internal/search/http.go:233` `result` |
-| 查詢 instruct | `backend/internal/embedding/client.go:25` `Query` |
-| 向量回應檢查 | `backend/internal/embedding/client.go:36` `Embed` |
+| 查詢 instruct | `backend/internal/embedding/client.go:30` `Query` |
+| 向量回應檢查 | `backend/internal/embedding/client.go:41` `Embed` |
 
 ## 4. 不變式
 

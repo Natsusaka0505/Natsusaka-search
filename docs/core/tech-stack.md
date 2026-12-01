@@ -1,7 +1,7 @@
 ---
 topic: tech-stack
 status: evolving
-last-verified: 2026-11-30
+last-verified: 2026-12-01
 related-code:
   - backend/go.mod
   - frontend/package.json
@@ -9,6 +9,7 @@ related-code:
   - scripts/fetch-model.sh
   - scripts/start-native-embeddings.sh
   - backend/api/docs.go
+  - Makefile
 related-core:
   - docs/core/architecture.md
   - docs/core/deployment.md
@@ -19,9 +20,10 @@ related-core:
 > **摘要**
 >
 > - 範圍：語言、框架、套件版本、外部服務；不含部署細節（見 [deployment](./deployment.md)）。
-> - 後端 Go 1.22 標準函式庫 `net/http`，只有 goldmark、yaml.v3 兩個依賴。
+> - 後端 Go 1.22 標準函式庫 `net/http`，依賴只有 godotenv、goldmark、yaml.v3。
 > - 前端 React 19 + TypeScript 5.9 + Vite 7，無路由、狀態管理或 CSS 框架。
-> - 待確認 1 項：本機 go1.22.12 產出的執行檔在 macOS（Darwin 27）無法啟動。
+> - macOS 上的 Go 指令需要 `-ldflags=-B=gobuildid`，Makefile 已自動帶上（見 §2.4）。
+> - 開放問題：無。
 
 寫法見 [`writing-guide.md`](../_templates/writing-guide.md) §1、§3。
 
@@ -38,6 +40,7 @@ related-core:
 | --- | --- | --- |
 | Go | 1.22（`go.mod`） | 語言 |
 | `net/http` | 標準函式庫 | HTTP server、ES / embedding client |
+| `github.com/joho/godotenv` | v1.5.1 | 讀根目錄 `.env`（只在 `internal/config` 使用） |
 | `github.com/yuin/goldmark` | v1.7.16 | Markdown AST、GFM 擴充 |
 | `gopkg.in/yaml.v3` | v3.0.1 | 解析 frontmatter |
 
@@ -66,25 +69,26 @@ related-core:
 | Elasticsearch | 9.5.6（Docker image） | BM25、kNN、`_explain` |
 | llama.cpp server（Docker） | `ghcr.io/ggml-org/llama.cpp:server` digest 固定 | embedding（Linux / CPU） |
 | llama.cpp server（原生） | release `b12859` macos-arm64 | embedding（Apple Silicon） |
+| Kibana（選用） | 9.5.6（Docker image，profile `kibana`） | 檢視索引、Dev Tools 查詢 |
 | Qwen3 Embedding 0.6B | GGUF，sha256 固定 | 向量模型，1024 維 |
 | Swagger UI | `swagger-ui-dist@5.31.0`（jsDelivr CDN） | `/docs/` API 文件 |
 
-### 2.4 待確認：Go 版本與 macOS
+### 2.4 Go 版本與 macOS 連結
 
-- 2026-11-30 實測：mise 安裝的 go1.22.12 在本機（Darwin 27.2）產出的測試與 `go run` 執行檔被 dyld 拒絕：
-  `dyld: missing LC_UUID load command`。
-- 既有的 `bin/natsusaka-search` 由 go1.24.4 建置，可以正常啟動。
-- 待確認：是否把 `go.mod` 的 `go` 版本或本機工具鏈升到 1.24 以上。
+- 本機 go1.22.12 在 Darwin 27.2 預設連結出的執行檔缺少 Mach-O `LC_UUID`，dyld 拒絕執行（`missing LC_UUID load command`）。
+- 處理方式：`Makefile` 在 macOS 上傳入 `-ldflags=-B=gobuildid`，不需要升級 Go；驗證結果見 [testing](./testing.md) §2.4。
+- `go.mod` 維持 `go 1.22`。
 
 ## 3. 既有實作位置
 
 | 用途 | 檔案 / 函式 |
 | --- | --- |
 | Go 版本 | `backend/go.mod:3` |
-| Go 依賴 | `backend/go.mod:6`、`backend/go.mod:7` |
+| Go 依賴 | `backend/go.mod:6` – `backend/go.mod:8` |
 | 前端依賴 | `frontend/package.json:11` – `frontend/package.json:22` |
 | ES image | `compose.yaml:4` |
-| llama.cpp image | `compose.yaml:19` |
+| Kibana image | `compose.yaml:19` |
+| llama.cpp image | `compose.yaml:36` |
 | 原生 llama.cpp 版本 | `scripts/start-native-embeddings.sh:10` |
 | 模型 sha256 | `scripts/fetch-model.sh:6` |
 | Swagger UI 版本 | `backend/api/docs.go:28` |
