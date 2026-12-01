@@ -1,8 +1,13 @@
-.PHONY: up es down model embedding-native import compare api web build test
+.PHONY: up es kibana down model embedding-native import compare api web build test
 
 GO ?= go
 # Let the selected Go executable locate its own compiler (also works with mise).
 GO_RUN = env -u GOROOT $(GO)
+
+# Older Go linkers need an explicit build ID flag to emit Mach-O LC_UUID.
+ifeq ($(shell uname -s),Darwin)
+GO_LINK_FLAGS ?= -ldflags=-B=gobuildid
+endif
 
 up: model
 	docker compose up -d --wait
@@ -11,8 +16,11 @@ up: model
 es:
 	docker compose up -d --wait es
 
+kibana:
+	docker compose up -d --wait kibana
+
 down:
-	docker compose down
+	docker compose --profile kibana down
 
 model:
 	@sh scripts/fetch-model.sh
@@ -21,13 +29,13 @@ embedding-native: model
 	@sh scripts/start-native-embeddings.sh
 
 import:
-	@cd backend && $(GO_RUN) run ./cmd/import $(ARGS)
+	@cd backend && $(GO_RUN) run $(GO_LINK_FLAGS) ./cmd/import $(ARGS)
 
 compare:
-	@cd backend && $(GO_RUN) run ./cmd/import --strategy document $(ARGS)
+	@cd backend && $(GO_RUN) run $(GO_LINK_FLAGS) ./cmd/import --strategy document $(ARGS)
 
 api:
-	cd backend && $(GO_RUN) run ./cmd/api
+	cd backend && $(GO_RUN) run $(GO_LINK_FLAGS) ./cmd/api
 
 web:
 	npm --prefix frontend run dev
@@ -35,7 +43,7 @@ web:
 build:
 	npm --prefix frontend run build
 	mkdir -p bin
-	cd backend && $(GO_RUN) build -o ../bin/natsusaka-search ./cmd/api
+	cd backend && $(GO_RUN) build $(GO_LINK_FLAGS) -o ../bin/natsusaka-search ./cmd/api
 
 test:
-	cd backend && $(GO_RUN) test ./...
+	cd backend && $(GO_RUN) test $(GO_LINK_FLAGS) ./...

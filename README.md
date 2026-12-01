@@ -28,7 +28,29 @@
 
 開兩個終端機，分別執行 `make api` 和 `make web`。介面在 [本機 React](http://127.0.0.1:5173)，Swagger UI 在 [Go API](http://127.0.0.1:8080/docs/)。Swagger UI 的畫面依賴 CDN，[OpenAPI YAML](http://127.0.0.1:8080/openapi.yaml) 直接由本機提供。
 
+macOS 上的 Make 指令會傳入 `-ldflags=-B=gobuildid`，讓 Go 連結器產生啟動所需的 Mach-O `LC_UUID`。
+
 也可以執行 `make build`，再從根目錄執行 `./bin/natsusaka-search`，把 API 和 React 都從 8080 提供。Compose 把 ES 和向量服務綁定在本機 loopback。ES 在這套本機配置停用認證。
+
+### 用 Kibana 查看 Elasticsearch
+
+執行 `make kibana`，等 Compose 顯示服務就緒後開啟 [本機 Kibana](http://127.0.0.1:5601)。這個指令會一併啟動 Elasticsearch，已匯入的索引可以直接查看。`make kibana` 透過 Compose 的選用 profile 啟用 Kibana。若要更換主機埠，可在根目錄的 `.env` 設定 `SEARCH_KIBANA_PORT`。
+
+在 Kibana 開啟 **Dev Tools → Console**，先找出索引 alias，再用它查看索引設定與同義詞分詞結果。下例請將 `<section-alias>` 換成第一個指令列出的章節版 alias。
+
+```http
+GET /_cat/aliases?v
+
+GET /<section-alias>/_settings
+
+POST /<section-alias>/_analyze
+{
+  "analyzer": "blog_synonyms",
+  "text": "VCS"
+}
+```
+
+只想關閉 Kibana 時執行 `docker compose --profile kibana stop kibana`。
 
 ## 動手練習
 
@@ -42,7 +64,7 @@ make compare ARGS="--dry-run"
 
 匯入預覽的 stdout 是 NDJSON，統計寫到 stderr。比較 `basic-docker.md` 和 `tracklo.md` 的 `chunk_id`、`section` 和 `content`。章節版使用 Markdown AST，沿標題階層切段並盡量保留段落邊界。預設正文上限是 950 個 Unicode 字元（code points），目前用字元數方便重現實驗。沒有正文的作品以描述做一筆。匯入遵循 `isShow`，中文網址省略語系前綴，沒有詳情頁的作品連回作品列表。
 
-要指定其他 checkout，可以在 `backend/` 執行 `go run ./cmd/import --source /path/to/blog`。每次正式匯入都先建立新的實體索引，確認所有 Bulk 項目成功後再更新 alias。刪除、隱藏或重切的舊 chunk 會退出目前的搜尋結果。舊索引仍保留，最新的實體索引名稱可以在 CLI 輸出找到。
+要指定其他 checkout，可以從專案根目錄執行 `make import ARGS="--source /path/to/blog"`。每次正式匯入都先建立新的實體索引，確認所有 Bulk 項目成功後再更新 alias。刪除、隱藏或重切的舊 chunk 會退出目前的搜尋結果。舊索引仍保留，最新的實體索引名稱可以在 CLI 輸出找到。
 
 ### 2. BM25 與同義詞
 

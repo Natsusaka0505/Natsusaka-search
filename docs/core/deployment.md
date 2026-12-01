@@ -1,7 +1,7 @@
 ---
 topic: deployment
 status: stable
-last-verified: 2026-11-30
+last-verified: 2026-12-01
 related-code:
   - .env.example
   - backend/internal/config/config.go
@@ -148,6 +148,7 @@ API 與匯入 CLI 在啟動時讀取根目錄的 `.env`。優先序為明確提�
 | `test` | `go test ./...` |
 
 - Go 指令都在 `backend/` 執行，並以 `env -u GOROOT` 讓工具鏈自行定位（相容 mise）。
+- macOS 上的 Go 指令預設透過 `GO_LINK_FLAGS` 傳入 `-ldflags=-B=gobuildid` 產生 Mach-O `LC_UUID`。
 - `make up` 等 embedding `/health` 最多 120 秒。
 
 ### 2.8 建置產物與單一 port 模式
@@ -172,7 +173,7 @@ API 與匯入 CLI 在啟動時讀取根目錄的 `.env`。優先序為明確提�
 | Embedding port 綁定 | `compose.yaml:42` |
 | 模型下載與驗證 | `scripts/fetch-model.sh` |
 | 原生啟動 | `scripts/start-native-embeddings.sh:30` |
-| 指令 | `Makefile:7` – `Makefile:41` |
+| 指令 | `Makefile` |
 | 靜態檔模式 | `backend/cmd/api/main.go:55` `static` |
 
 ## 4. 不變式
