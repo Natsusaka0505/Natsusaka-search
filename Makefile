@@ -16,10 +16,13 @@ up: model
 es:
 	docker compose up -d --wait es
 
+es-down:
+	docker compose --profile es down
+
 kibana:
 	docker compose up -d --wait kibana
 
-down:
+kibana-down:
 	docker compose --profile kibana down
 
 model:
