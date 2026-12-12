@@ -15,7 +15,7 @@
 
 ## 啟動
 
-需要可執行中的 Docker Desktop 或其他 Docker 引擎、Docker Compose、Go 1.27 以上（根目錄 `mise.toml` 已指定，用 mise 的話執行 `mise trust` 和 `mise install`），以及符合 Vite 7 需求的 Node.js（20.19+ 或 22.12+）。以下指令在專案根目錄執行。預設讀取旁邊的 `Natsusaka-blog` checkout。
+需要可執行中的 Docker Desktop 或其他 Docker 引擎、Docker Compose、Go 1.27 以上，以及符合 Vite 7 需求的 Node.js（20.19+ 或 22.12+）。根目錄 `mise.toml` 固定 Go 1.27 和 Node 26，用 mise 的話先執行 `mise trust` 和 `mise install`。以下指令在專案根目錄執行。預設讀取旁邊的 `Natsusaka-blog` checkout。
 
 先執行 `npm --prefix frontend ci`，再選一種向量服務的啟動方式。
 

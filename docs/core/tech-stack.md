@@ -1,7 +1,7 @@
 ---
 topic: tech-stack
 status: evolving
-last-verified: 2026-12-12
+last-verified: 2026-12-13
 related-code:
   - backend/go.mod
   - mise.toml
@@ -23,7 +23,7 @@ related-core:
 > - 範圍：語言、框架、套件版本、外部服務；不含部署細節（見 [deployment](./deployment.md)）。
 > - 後端 Go 1.27 標準函式庫 `net/http`，依賴只有 godotenv、goldmark、yaml.v3。
 > - 前端 React 19 + TypeScript 5.9 + Vite 7，無路由、狀態管理或 CSS 框架。
-> - Go 版本由 `go.mod`（最低版本）與根目錄 `mise.toml`（mise 固定版本）共同指定，兩者都是 1.27（見 §2.4）。
+> - 版本：`go.mod`、`engines` 宣告最低版本，根目錄 `mise.toml` 固定 Go 1.27、Node 26（見 §2.2、§2.4）。
 > - 開放問題：無。
 
 寫法見 [`writing-guide.md`](../_templates/writing-guide.md) §1、§3。
@@ -59,7 +59,8 @@ related-core:
 | `@vitejs/plugin-react` | ^5.1.2 | devDependencies |
 | `@types/node` | ^24.0.0 | devDependencies |
 
-- Node.js：20.19+ 或 22.12+（Vite 7 需求，見根目錄 `README.md`）。
+- Node.js 最低版本：`^20.19.0 || >=22.12.0`（Vite 7 需求），寫在 `package.json` 的 `engines`；npm 預設只警告、不擋安裝。
+- 根目錄 `mise.toml` 以 `node = "26"` 固定 mise 在本專案使用的版本；2026-12-13 以 26.13.0 驗證 `make build`。
 - 樣式：單一手寫 CSS（`frontend/src/style.css`），無 CSS 框架。
 - 無路由、無狀態管理套件、無測試框架。
 
@@ -89,6 +90,7 @@ related-core:
 | Go 版本 | `backend/go.mod:3`、`mise.toml:2` |
 | Go 依賴 | `backend/go.mod:6` – `backend/go.mod:8` |
 | 前端依賴 | `frontend/package.json:11` – `frontend/package.json:22` |
+| Node 版本 | `frontend/package.json:24`、`mise.toml:3` |
 | ES image | `compose.yaml:4` |
 | Kibana image | `compose.yaml:19` |
 | llama.cpp image | `compose.yaml:36` |

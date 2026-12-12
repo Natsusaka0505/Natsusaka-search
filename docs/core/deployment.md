@@ -160,7 +160,7 @@ API 與匯入 CLI 在啟動時讀取根目錄的 `.env`。優先序為明確提�
 | `test` | `go test ./...` |
 
 - Go 指令都在 `backend/` 執行，並以 `env -u GOROOT` 讓工具鏈自行定位（相容 mise）。
-- 根目錄 `mise.toml` 指定 `go = "1.27"`；mise 啟用且 `mise trust` 後，`make` 使用的 `go` 就是該版本。
+- 根目錄 `mise.toml` 指定 `go = "1.27"`、`node = "26"`；mise 啟用且 `mise trust` 後，`make` 使用的 `go`、`npm` 就是這兩個版本。
 - Go 指令不帶額外連結旗標；go1.22.12 時期的 `LC_UUID` 問題見 [testing](./testing.md) §2.4。
 - `compose.yaml` 沒有 `es` profile，`es-down` 等同不帶 profile：停 `es`、`embeddings`，不停 Kibana。
 - `kibana-down` 啟用 `kibana` profile：停 `es`、`embeddings`、`kibana` 全部。
