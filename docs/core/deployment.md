@@ -1,7 +1,7 @@
 ---
 topic: deployment
 status: stable
-last-verified: 2026-12-12
+last-verified: 2026-12-13
 related-code:
   - .env.example
   - backend/internal/config/config.go
@@ -148,7 +148,8 @@ API 與匯入 CLI 在啟動時讀取根目錄的 `.env`。優先序為明確提�
 | `up` | 模型 + Compose 全部 + 等 health |
 | `es` | 只啟動 ES |
 | `kibana` | 啟動 Kibana（連同 ES）並等 health |
-| `down` | `docker compose --profile kibana down`（含 Kibana） |
+| `es-down` | `docker compose --profile es down` |
+| `kibana-down` | `docker compose --profile kibana down` |
 | `model` | 下載 / 驗證模型 |
 | `embedding-native` | 原生 llama.cpp |
 | `import` | `go run ./cmd/import $(ARGS)` |
@@ -161,6 +162,8 @@ API 與匯入 CLI 在啟動時讀取根目錄的 `.env`。優先序為明確提�
 - Go 指令都在 `backend/` 執行，並以 `env -u GOROOT` 讓工具鏈自行定位（相容 mise）。
 - 根目錄 `mise.toml` 指定 `go = "1.27"`；mise 啟用且 `mise trust` 後，`make` 使用的 `go` 就是該版本。
 - Go 指令不帶額外連結旗標；go1.22.12 時期的 `LC_UUID` 問題見 [testing](./testing.md) §2.4。
+- `compose.yaml` 沒有 `es` profile，`es-down` 等同不帶 profile：停 `es`、`embeddings`，不停 Kibana。
+- `kibana-down` 啟用 `kibana` profile：停 `es`、`embeddings`、`kibana` 全部。
 - 只停 Kibana：`docker compose --profile kibana stop kibana`。
 - `make up` 等 embedding `/health` 最多 120 秒。
 

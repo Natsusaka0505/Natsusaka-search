@@ -106,4 +106,4 @@ Go API 和匯入 CLI 啟動時都會讀取根目錄的 `.env`。新 checkout 可
 
 - 改 API 或排序設定後重啟 Go。改切塊、索引層 BM25 的 `k1` / `b`、模型或維度後，重跑對應的匯入命令。匯入與查詢要使用相同模型和維度。
 - 若調整 ES 或向量服務的 port，同時設定 Go 使用的對應 URL。若調整 Go API 的 port，Vite 開發模式可用 shell 的 `VITE_API_TARGET` 指向新位址。
-- 可用 `make test` 執行 Go 測試，`make build` 檢查前端型別並打包。完成後可用 `make down` 停止容器，原生向量服務則在它的終端機按 Ctrl+C。索引資料保留在 Docker volume，模型保留在 `.runtime/models`。
+- 可用 `make test` 執行 Go 測試，`make build` 檢查前端型別並打包。完成後可用 `make es-down` 停止 ES 和向量服務容器，有開 Kibana 時改用 `make kibana-down` 一起停止，原生向量服務則在它的終端機按 Ctrl+C。索引資料保留在 Docker volume，模型保留在 `.runtime/models`。

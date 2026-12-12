@@ -1,4 +1,4 @@
-.PHONY: up es kibana down model embedding-native import compare api web build test
+.PHONY: up es es-down kibana kibana-down model embedding-native import compare api web build test
 
 GO ?= go
 # Let the selected Go executable locate its own compiler (also works with mise).
