@@ -7,7 +7,7 @@ description: 開新 feature 文件資料夾 docs/features/<slug>/（instruction�
 
 把一份需求變成 `docs/features/<slug>/` 的五份文件與 `assets/`。所有提問都在主對話進行。
 
-專案：natsusaka-search，以 Go 1.22、React 19 + TypeScript + Vite 與 Elasticsearch 9 搜尋 Natsusaka Blog，並逐筆追查 BM25、kNN（llama.cpp + Qwen3 Embedding）與 Go 端 RRF 評分的本機實驗專案
+專案：natsusaka-search，以 Go 1.27、React 19 + TypeScript + Vite 與 Elasticsearch 9 搜尋 Natsusaka Blog，並逐筆追查 BM25、kNN（llama.cpp + Qwen3 Embedding）與 Go 端 RRF 評分的本機實驗專案
 
 ## 產出
 

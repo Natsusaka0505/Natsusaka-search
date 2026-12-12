@@ -1,7 +1,7 @@
 ---
 topic: deployment
 status: stable
-last-verified: 2026-12-01
+last-verified: 2026-12-12
 related-code:
   - .env.example
   - backend/internal/config/config.go
@@ -12,6 +12,7 @@ related-code:
   - scripts/start-native-embeddings.sh
   - backend/cmd/api/main.go
   - .gitignore
+  - mise.toml
 related-core:
   - docs/core/tech-stack.md
   - docs/core/indexing.md
@@ -94,7 +95,6 @@ API 與匯入 CLI 在啟動時讀取根目錄的 `.env`。優先序為明確提�
 | `SEARCH_KIBANA_PORT` | `compose.yaml` | `5601` |
 | `VITE_API_TARGET` | `vite.config.ts` | `http://127.0.0.1:8080` |
 | `GO` | Makefile | `go` |
-| `GO_LINK_FLAGS` | Makefile | macOS：`-ldflags=-B=gobuildid`；其他平台：空 |
 
 - 改了 `SEARCH_ES_PORT` / `SEARCH_EMBEDDING_PORT` 時，也要改對應的 `SEARCH_*_URL`。
 
@@ -159,8 +159,8 @@ API 與匯入 CLI 在啟動時讀取根目錄的 `.env`。優先序為明確提�
 | `test` | `go test ./...` |
 
 - Go 指令都在 `backend/` 執行，並以 `env -u GOROOT` 讓工具鏈自行定位（相容 mise）。
-- macOS 上的 Go 指令（`import`、`compare`、`api`、`build`、`test`）預設透過 `GO_LINK_FLAGS` 傳入 `-ldflags=-B=gobuildid`，讓 Go 連結器產生 Mach-O `LC_UUID`；缺少時 dyld 會拒絕執行（見 [testing](./testing.md) §2.4）。
-- `GO_LINK_FLAGS` 以 `?=` 定義，可從命令列或環境變數覆寫。
+- 根目錄 `mise.toml` 指定 `go = "1.27"`；mise 啟用且 `mise trust` 後，`make` 使用的 `go` 就是該版本。
+- Go 指令不帶額外連結旗標；go1.22.12 時期的 `LC_UUID` 問題見 [testing](./testing.md) §2.4。
 - 只停 Kibana：`docker compose --profile kibana stop kibana`。
 - `make up` 等 embedding `/health` 最多 120 秒。
 
@@ -189,7 +189,6 @@ API 與匯入 CLI 在啟動時讀取根目錄的 `.env`。優先序為明確提�
 | 模型下載與驗證 | `scripts/fetch-model.sh` |
 | 原生啟動 | `scripts/start-native-embeddings.sh:30` |
 | 指令 | `Makefile` |
-| macOS 連結旗標 | `Makefile:8` – `Makefile:10` |
 | 靜態檔模式 | `backend/cmd/api/main.go:56` `static` |
 
 ## 4. 不變式

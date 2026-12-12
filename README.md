@@ -15,7 +15,7 @@
 
 ## 啟動
 
-需要可執行中的 Docker Desktop 或其他 Docker 引擎、Docker Compose、Go 1.22 以上，以及符合 Vite 7 需求的 Node.js（20.19+ 或 22.12+）。以下指令在專案根目錄執行。預設讀取旁邊的 `Natsusaka-blog` checkout。
+需要可執行中的 Docker Desktop 或其他 Docker 引擎、Docker Compose、Go 1.27 以上（根目錄 `mise.toml` 已指定，用 mise 的話執行 `mise trust` 和 `mise install`），以及符合 Vite 7 需求的 Node.js（20.19+ 或 22.12+）。以下指令在專案根目錄執行。預設讀取旁邊的 `Natsusaka-blog` checkout。
 
 先執行 `npm --prefix frontend ci`，再選一種向量服務的啟動方式。
 
@@ -27,8 +27,6 @@
 若要先練習純文字搜尋，執行 `make es` 和 `make import ARGS=--lexical-only` 即可。
 
 開兩個終端機，分別執行 `make api` 和 `make web`。介面在 [本機 React](http://127.0.0.1:5173)，Swagger UI 在 [Go API](http://127.0.0.1:8080/docs/)。Swagger UI 的畫面依賴 CDN，[OpenAPI YAML](http://127.0.0.1:8080/openapi.yaml) 直接由本機提供。
-
-macOS 上的 Make 指令會傳入 `-ldflags=-B=gobuildid`，讓 Go 連結器產生啟動所需的 Mach-O `LC_UUID`。
 
 也可以執行 `make build`，再從根目錄執行 `./bin/natsusaka-search`，把 API 和 React 都從 8080 提供。Compose 把 ES 和向量服務綁定在本機 loopback。ES 在這套本機配置停用認證。
 

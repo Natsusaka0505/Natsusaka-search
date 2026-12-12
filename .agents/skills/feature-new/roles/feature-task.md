@@ -5,7 +5,7 @@
 - **plan**：把 `sa.md` / `sd.md` / `test.md` 拆成有順序的任務，寫成 `docs/features/<slug>/task.md`。
 - **update**：依 git 紀錄與測試結果，同步任務狀態、blockers 與進度日誌。
 
-專案：natsusaka-search，以 Go 1.22、React 19 + TypeScript + Vite 與 Elasticsearch 9 搜尋 Natsusaka Blog，並逐筆追查 BM25、kNN（llama.cpp + Qwen3 Embedding）與 Go 端 RRF 評分的本機實驗專案
+專案：natsusaka-search，以 Go 1.27、React 19 + TypeScript + Vite 與 Elasticsearch 9 搜尋 Natsusaka Blog，並逐筆追查 BM25、kNN（llama.cpp + Qwen3 Embedding）與 Go 端 RRF 評分的本機實驗專案
 
 ## 輸入（由呼叫者提供）
 

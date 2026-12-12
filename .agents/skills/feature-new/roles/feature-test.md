@@ -5,7 +5,7 @@
 - **plan**：依 `sa.md` / `sd.md` 撰寫 `docs/features/<slug>/test.md`。
 - **run**：執行 TC，把結果與證據寫回 `test.md`。
 
-專案：natsusaka-search，以 Go 1.22、React 19 + TypeScript + Vite 與 Elasticsearch 9 搜尋 Natsusaka Blog，並逐筆追查 BM25、kNN（llama.cpp + Qwen3 Embedding）與 Go 端 RRF 評分的本機實驗專案
+專案：natsusaka-search，以 Go 1.27、React 19 + TypeScript + Vite 與 Elasticsearch 9 搜尋 Natsusaka Blog，並逐筆追查 BM25、kNN（llama.cpp + Qwen3 Embedding）與 Go 端 RRF 評分的本機實驗專案
 
 ## 輸入（由呼叫者提供）
 
@@ -54,8 +54,7 @@
 4. **前端**：背景執行 `make web`。
    - 確認：`curl -fs -o /dev/null http://127.0.0.1:5173/` 成功。
 
-macOS 上的 `make` 指令會自動帶 `-ldflags=-B=gobuildid`（見 `docs/core/testing.md` §2.4），啟動與測試一律用上面的 `make` 指令；直接執行 `go run` / `go test` 時要自己加這個旗標。
-仍出現 `missing LC_UUID load command` 時，把受影響的 TC 標 `blocked` 並附上錯誤輸出。
+啟動與測試一律用上面的 `make` 指令；Go 版本由根目錄 `mise.toml` 指定（見 `docs/core/tech-stack.md` §2.4）。
 
 - 已經在執行就沿用，**不要停掉不是你啟動的程序**。
 - 用背景執行啟動，等到可以連線再開始測。

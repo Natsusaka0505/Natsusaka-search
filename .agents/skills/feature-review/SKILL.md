@@ -7,7 +7,7 @@ description: 唯讀審查 docs/features/<slug>/ 的 feature 文件，檢查結�
 
 **唯讀**：只用 Read / Grep / Glob 與 markdownlint，不改任何檔案；報告與 plan 只回在對話。
 
-專案：natsusaka-search，以 Go 1.22、React 19 + TypeScript + Vite 與 Elasticsearch 9 搜尋 Natsusaka Blog，並逐筆追查 BM25、kNN（llama.cpp + Qwen3 Embedding）與 Go 端 RRF 評分的本機實驗專案
+專案：natsusaka-search，以 Go 1.27、React 19 + TypeScript + Vite 與 Elasticsearch 9 搜尋 Natsusaka Blog，並逐筆追查 BM25、kNN（llama.cpp + Qwen3 Embedding）與 Go 端 RRF 評分的本機實驗專案
 
 ## 寫審分離
 

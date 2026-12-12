@@ -1,7 +1,7 @@
 ---
 topic: testing
 status: evolving
-last-verified: 2026-12-01
+last-verified: 2026-12-12
 related-code:
   - backend/internal/config/config_test.go
   - backend/internal/corpus/corpus_test.go
@@ -22,7 +22,7 @@ related-core:
 > - 範圍：自動測試、型別檢查、手動驗證方式與目前的缺口。
 > - 後端：`make test`（`go test ./...`），4 個套件共 10 個測試函式，只用標準函式庫 `testing` 與 `httptest`。
 > - 前端：沒有測試框架；`npm run build` 的 `tsc --noEmit`（strict）是唯一自動檢查。
-> - macOS 上要透過 `make test` 執行（會帶 `-ldflags=-B=gobuildid`）；直接執行 `go test` 會被 dyld 中止（見 §2.4）。
+> - `make test` 與直接執行 `go test` 相同，不需要額外的連結旗標（舊版的 `LC_UUID` 問題見 §2.4）。
 > - 開放問題：無。
 
 寫法見 [`writing-guide.md`](../_templates/writing-guide.md) §1、§3。
@@ -45,7 +45,7 @@ related-core:
 | 手動 API | Swagger UI `/docs/` | ES、API |
 | 手動 UI | `make web` 後開 5173 | ES、API（向量需 embedding） |
 
-- macOS 上直接執行 `go test` 要自己加 `-ldflags=-B=gobuildid`，原因見 §2.4。
+- go1.27.5 在 macOS 上直接執行 `go test` 不需要額外旗標；舊版的連結問題見 §2.4。
 
 ### 2.2 既有測試
 
@@ -76,9 +76,9 @@ related-core:
 - 前端：沒有任何元件或 E2E 測試。
 - 沒有 CI，也沒有 linter 設定（golangci-lint、ESLint、Prettier 皆無）。
 
-### 2.4 macOS 連結旗標
+### 2.4 macOS 連結（舊版 `LC_UUID` 問題）
 
-- 本機 go1.22.12（Darwin 27.2）預設連結出的執行檔缺少 Mach-O `LC_UUID`，dyld 會拒絕執行：
+- 舊版 go1.22.12（Darwin 27.2）預設連結出的執行檔缺少 Mach-O `LC_UUID`，dyld 會拒絕執行：
 
   ```text
   dyld[46478]: missing LC_UUID load command
@@ -86,9 +86,10 @@ related-core:
   FAIL natsusaka-search/internal/es
   ```
 
-- `Makefile` 在 Darwin 上把 `GO_LINK_FLAGS` 設為 `-ldflags=-B=gobuildid`，`test`、`import`、`compare`、`api`、`build` 都會帶上（見 [deployment](./deployment.md) §2.7）。
+- go1.22.12 時期，`Makefile` 在 Darwin 上以 `GO_LINK_FLAGS` 傳入 `-ldflags=-B=gobuildid`；2026-12-12 升到 go 1.27 後移除。
+- 2026-12-12 驗證（go1.27.5，`go.mod` 升到 `go 1.27`、移除連結旗標）：`make test` 與 `go test -count=1 ./...` 四個套件全部 `ok`；`go vet ./...`、`make build`、`make import ARGS=--dry-run` 正常。
 - 2026-12-01 驗證（go1.22.12）：`make test` 與 `go test -count=1 -ldflags=-B=gobuildid ./...` 四個套件全部 `ok`，`make import ARGS=--dry-run` 可正常執行；不帶旗標的 `go test ./internal/es` 仍出現上述錯誤。
-- 直接使用 `go test`、`go run`、`go build` 時，要自己加 `-ldflags=-B=gobuildid`。
+- go1.27.5 直接使用 `go test`、`go run`、`go build` 不需要 `-ldflags=-B=gobuildid`。
 
 ## 3. 既有實作位置
 
@@ -104,8 +105,7 @@ related-core:
 | alias 發布測試 | `backend/internal/es/index_test.go:12` |
 | RRF 測試 | `backend/internal/search/rank_test.go:10` |
 | RRF 同分測試 | `backend/internal/search/rank_test.go:27` |
-| `make test` | `Makefile:48` |
-| macOS 連結旗標 | `Makefile:8` – `Makefile:10` |
+| `make test` | `Makefile:46` |
 | 前端 build（含 tsc） | `frontend/package.json:8` |
 
 ## 4. 不變式

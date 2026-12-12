@@ -7,7 +7,7 @@ description: feature 實作完成後的收尾：依 sd.md §8 delta 並對照實
 
 把 feature 的成果回寫到 `docs/core/`，讓 core 維持「系統現況」。**寫入 core 前一定先給使用者看修改內容並確認。**
 
-專案：natsusaka-search，以 Go 1.22、React 19 + TypeScript + Vite 與 Elasticsearch 9 搜尋 Natsusaka Blog，並逐筆追查 BM25、kNN（llama.cpp + Qwen3 Embedding）與 Go 端 RRF 評分的本機實驗專案
+專案：natsusaka-search，以 Go 1.27、React 19 + TypeScript + Vite 與 Elasticsearch 9 搜尋 Natsusaka Blog，並逐筆追查 BM25、kNN（llama.cpp + Qwen3 Embedding）與 Go 端 RRF 評分的本機實驗專案
 
 ## 可以改的檔案
 

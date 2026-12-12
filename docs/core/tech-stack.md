@@ -1,9 +1,10 @@
 ---
 topic: tech-stack
 status: evolving
-last-verified: 2026-12-01
+last-verified: 2026-12-12
 related-code:
   - backend/go.mod
+  - mise.toml
   - frontend/package.json
   - compose.yaml
   - scripts/fetch-model.sh
@@ -20,9 +21,9 @@ related-core:
 > **摘要**
 >
 > - 範圍：語言、框架、套件版本、外部服務；不含部署細節（見 [deployment](./deployment.md)）。
-> - 後端 Go 1.22 標準函式庫 `net/http`，依賴只有 godotenv、goldmark、yaml.v3。
+> - 後端 Go 1.27 標準函式庫 `net/http`，依賴只有 godotenv、goldmark、yaml.v3。
 > - 前端 React 19 + TypeScript 5.9 + Vite 7，無路由、狀態管理或 CSS 框架。
-> - macOS 上的 Go 指令需要 `-ldflags=-B=gobuildid`，Makefile 已自動帶上（見 §2.4）。
+> - Go 版本由 `go.mod`（最低版本）與根目錄 `mise.toml`（mise 固定版本）共同指定，兩者都是 1.27（見 §2.4）。
 > - 開放問題：無。
 
 寫法見 [`writing-guide.md`](../_templates/writing-guide.md) §1、§3。
@@ -38,7 +39,7 @@ related-core:
 
 | 項目 | 版本 / 值 | 用途 |
 | --- | --- | --- |
-| Go | 1.22（`go.mod`） | 語言 |
+| Go | 1.27（`go.mod`、`mise.toml`） | 語言 |
 | `net/http` | 標準函式庫 | HTTP server、ES / embedding client |
 | `github.com/joho/godotenv` | v1.5.1 | 讀根目錄 `.env`（只在 `internal/config` 使用） |
 | `github.com/yuin/goldmark` | v1.7.16 | Markdown AST、GFM 擴充 |
@@ -75,15 +76,17 @@ related-core:
 
 ### 2.4 Go 版本與 macOS 連結
 
-- 本機 go1.22.12 在 Darwin 27.2 預設連結出的執行檔缺少 Mach-O `LC_UUID`，dyld 拒絕執行（`missing LC_UUID load command`）。
-- 處理方式：`Makefile` 在 macOS 上傳入 `-ldflags=-B=gobuildid`，不需要升級 Go；驗證結果見 [testing](./testing.md) §2.4。
-- `go.mod` 維持 `go 1.22`。
+- `go.mod` 為 `go 1.27`，是最低版本；`GOTOOLCHAIN=auto` 時，本機 Go 比它舊就會自動下載符合的 toolchain。
+- 根目錄 `mise.toml` 以 `go = "1.27"` 固定 mise 在本專案使用的版本；新 checkout 要先 `mise trust`。
+- 舊版 go1.22.12 在 Darwin 27.2 預設連結出的執行檔缺少 Mach-O `LC_UUID`，dyld 拒絕執行（`missing LC_UUID load command`）。
+- 當時由 `Makefile` 在 macOS 上傳入 `-ldflags=-B=gobuildid` 處理；升到 go 1.27 後已移除。
+- go1.27.5 預設連結即可執行；驗證結果見 [testing](./testing.md) §2.4。
 
 ## 3. 既有實作位置
 
 | 用途 | 檔案 / 函式 |
 | --- | --- |
-| Go 版本 | `backend/go.mod:3` |
+| Go 版本 | `backend/go.mod:3`、`mise.toml:2` |
 | Go 依賴 | `backend/go.mod:6` – `backend/go.mod:8` |
 | 前端依賴 | `frontend/package.json:11` – `frontend/package.json:22` |
 | ES image | `compose.yaml:4` |

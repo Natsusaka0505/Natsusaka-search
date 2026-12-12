@@ -2,7 +2,7 @@
 
 撰寫或更新 `docs/features/<slug>/sd.md`：core 引用、模組與檔案、資料模型、介面、UI、部署影響、決策、core 變更 delta。回答「怎麼做」，以真實的程式碼與 `docs/core/` 為依據。
 
-專案：natsusaka-search，以 Go 1.22、React 19 + TypeScript + Vite 與 Elasticsearch 9 搜尋 Natsusaka Blog，並逐筆追查 BM25、kNN（llama.cpp + Qwen3 Embedding）與 Go 端 RRF 評分的本機實驗專案
+專案：natsusaka-search，以 Go 1.27、React 19 + TypeScript + Vite 與 Elasticsearch 9 搜尋 Natsusaka Blog，並逐筆追查 BM25、kNN（llama.cpp + Qwen3 Embedding）與 Go 端 RRF 評分的本機實驗專案
 
 ## 輸入（由呼叫者提供）
 
